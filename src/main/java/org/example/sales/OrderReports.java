@@ -37,14 +37,15 @@ public class OrderReports {
     }
 
     public List<Product> top3BestSelling() {
-        Map<Product, Integer> units = orders.stream()
-                .flatMap(o -> o.lines().stream())
-                .collect(Collectors.groupingBy(line -> line.product(), Collectors.summingInt(OrderLine::quantity)));
+        Map<String, Integer> units = unitsSoldByProduct();
+
+        Map<String, Product> bySku = allOrderedProducts().stream()
+                .collect(Collectors.toMap(Product::sku, p -> p, (a, b) -> a));
 
         return units.entrySet().stream()
                 .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
                 .limit(3)
-                .map(Map.Entry::getKey)
+                .map(entry -> bySku.get(entry.getKey()))
                 .toList();
     }
 
