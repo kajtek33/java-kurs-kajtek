@@ -1,21 +1,28 @@
 package org.example.product;
 
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
 public class FixedAmountDiscount implements DiscountPolicy {
 
-    private final double discount;
-
-    public FixedAmountDiscount(double discount) {
-        this.discount = discount;
-    }
+    private final Money discount;
 
     @Override
-    public double apply(double price) {
-        double afterDiscount = price - discount;
-        return Math.max(afterDiscount, 0.01);
+    public Money apply(Money price) {
+        Money minimum = Money.of("0.01", price.currency());
+        if (discount.isGreaterThan(price)) {
+            return minimum;
+        }
+        Money newPrice =  price.subtract(discount);
+
+        if (minimum.isGreaterThan(newPrice)) {
+            return minimum;
+        }
+        return newPrice;
     }
 
     @Override
     public String getName() {
-        return "RABAT KWOTOWY: " + discount + " ZŁ";
+        return "RABAT KWOTOWY: " + discount;
     }
 }

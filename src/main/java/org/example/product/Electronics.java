@@ -1,33 +1,36 @@
 package org.example.product;
 
+import lombok.Getter;
+
+@Getter
 public class Electronics extends Product {
     private final int warrantyMonths;
 
-    public Electronics(String sku, String name, double netPrice, int warrantyMonths) {
-        super(sku, name, netPrice);
-
+    public Electronics(String sku, String name, Money netPrice, int warrantyMonths, Supplier supplier) {
+        super(sku, name, netPrice, Category.ELECTRONICS, supplier);
         this.warrantyMonths = warrantyMonths;
     }
 
-    public int getWarrantyMonths() {
-        return warrantyMonths;
+    public Electronics(String sku, String name, Money netPrice, int warrantyMonths) {
+        this(sku, name, netPrice, warrantyMonths, null);
     }
 
     @Override
-    public String getCategory(){
-        return "ELEKTRONIKA";
-    }
-
-    @Override
-    public double getShippingCost() {
-        if (getNetPrice() > 2000) {
-            return 0;
+    public Money getShippingCost() {
+        Money freeShipping = Money.of("2000", getNetPrice().currency());
+        if (getNetPrice().isGreaterThan(freeShipping)) {
+            return Money.zero(getNetPrice().currency());
         }
-        return 19.99;
+        return Money.of("19.99", getNetPrice().currency());
     }
 
     @Override
     public String getDescription() {
         return super.getDescription() + " (GWARANCJA " + warrantyMonths + " MIES.)";
+    }
+
+    @Override
+    public final String getLabel() {
+        return getName() + " [" + getCategory().getDisplayName() + "] — " + getNetPrice() + " (Z WYSYŁKĄ " + getTotalPrice() + "), " + "GWARANCJA " + getWarrantyMonths() + " MIES.";
     }
 }

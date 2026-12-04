@@ -1,29 +1,32 @@
 package org.example.product;
 
+import lombok.Getter;
+
+@Getter
 public class DigitalProduct extends Product {
     private final String downloadUrl;
 
-    public DigitalProduct(String sku, String name, double netPrice, String downloadUrl) {
-        super(sku, name, netPrice);
-
+    public DigitalProduct(String sku, String name, Money netPrice, String downloadUrl, Supplier supplier) {
+        super(sku, name, netPrice, Category.DIGITAL, supplier);
         this.downloadUrl = downloadUrl;
     }
 
-    public String getDownloadUrl() {
-        return downloadUrl;
-    }
-    @Override
-    public String getCategory(){
-        return "CYFROWA";
+    public DigitalProduct(String sku, String name, Money netPrice, String downloadUrl) {
+        this(sku, name, netPrice, downloadUrl, null);
     }
 
     @Override
-    public double getShippingCost() {
-        return 0;
+    public Money getShippingCost() {
+        return Money.zero(getNetPrice().currency());
     }
 
     @Override
     public String getDescription() {
         return super.getDescription() + " (PLIK DO POBRANIA)";
+    }
+
+    @Override
+    public final String getLabel() {
+        return getName() + " [" + getCategory().getDisplayName() + "] — " + getNetPrice() + " LINK DO POBRANIA: " + downloadUrl;
     }
 }
