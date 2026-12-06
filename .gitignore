@@ -38,3 +38,8 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### Generated files ###
+sales.csv
+categories.csv
+report.json
+api-response.json
