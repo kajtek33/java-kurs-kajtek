@@ -3,6 +3,7 @@ package org.example.orderingsystem;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -14,7 +15,8 @@ public class OrderingSystemDemo {
         //testProcessAll();
         //testProcessorAsync();
         //testBuildSummary();
-        testProcessAllAsync();
+        //testProcessAllAsync();
+        testQueue();
     }
 
     private static void testServices() {
@@ -135,6 +137,96 @@ public class OrderingSystemDemo {
             System.out.println("ID: " + result.orderId() + ", " + "SUKCES: " + result.success() + ", " + "KOMUNIKAT: " + result.message());
         }
         processor.shutdown();
+    }
+
+    static void consume(OrderQueue orderQueue, AtomicInteger processed, AtomicInteger rejected, ConcurrentHashMap<String, Integer> customerCounts) {
+        PaymentService paymentService = new PaymentService();
+
+        while (true) {
+
+            try {
+                Order order = orderQueue.take();
+
+                if (order == OrderQueue.POISON_PILL) {
+                    return;
+                }
+
+                customerCounts.merge(order.customer(), 1, Integer::sum);
+
+                try {
+                    paymentService.charge(order);
+                    processed.incrementAndGet();
+                } catch (RuntimeException e) {
+                    rejected.incrementAndGet();
+                }
+                System.out.println("ID ZAMÓWIENIA: " + order.id());
+                } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+
+    private static void testQueue() throws InterruptedException {
+        OrderQueue orderQueue1 = new OrderQueue();
+        int consumers = 3;
+        AtomicInteger processed = new AtomicInteger();
+        AtomicInteger rejected = new AtomicInteger();
+        ConcurrentHashMap<String, Integer> customerCounts = new ConcurrentHashMap<>();
+        int ordersSum = 0;
+
+        Thread thread1 = new Thread(() -> {
+            String[] names = {"JAN", "ANNA", "PIOTR"};
+
+            for (int i = 1; i <= 30; i++) {
+                String name = names[i % 3];
+                Order order = new Order("A" + i, name, new BigDecimal("49.99"));
+
+                try {
+                    orderQueue1.put(order);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+
+            for (int i = 0; i < consumers; i++) {
+
+                try {
+                    orderQueue1.put(OrderQueue.POISON_PILL);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+        });
+
+        thread1.start();
+        List<Thread> consumerThreads = new ArrayList<>();
+
+        for (int i = 0; i < consumers; i++) {
+           Thread thread = new Thread(() -> {
+               consume(orderQueue1, processed, rejected, customerCounts);
+           });
+           consumerThreads.add(thread);
+           thread.start();
+        }
+        thread1.join();
+
+        for (Thread thread : consumerThreads) {
+            thread.join();
+        }
+
+        for (int value : customerCounts.values()) {
+            ordersSum+= value;
+        }
+
+        System.out.println("PRZETWORZONE: " + (processed.get()));
+        System.out.println("ODRZUCONE: " + (rejected.get()));
+        System.out.println("SUMA: " + (processed.get() + rejected.get()));
+        System.out.println("ZAMÓWIENIA PER KLIENT: " + customerCounts);
+        System.out.println("SUMA ZAMÓWIEŃ: " + ordersSum);
+        System.out.println("KONIEC");
     }
 }
 
