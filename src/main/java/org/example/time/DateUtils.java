@@ -1,5 +1,7 @@
 package org.example.time;
 
+import org.example.product.InvalidPriceException;
+
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAdjusters;
@@ -73,8 +75,16 @@ public class DateUtils {
     }
 
     public static LocalDate nthWeekdayOfMonth(YearMonth month, DayOfWeek day, int n) {
-        LocalDate first =month.atDay(1).with(TemporalAdjusters.firstInMonth(day));
+        if (n <= 0 ) {
+            throw new IllegalArgumentException("LICZBA MUSI BYĆ WIĘKSZA OD 0: " + n);
+        }
+
+        LocalDate first = month.atDay(1).with(TemporalAdjusters.firstInMonth(day));
         LocalDate result = first.plusWeeks(n - 1);
+
+        if (!(YearMonth.from(result).equals(month))) {
+            throw new IllegalArgumentException("W TYM MIESIĄCU, NIE MA TAKIEGO DNIA TYGODNIA: " + n + " " +  day);
+        }
         return result;
     }
 

@@ -26,5 +26,13 @@ public class DateUtilsDemo {
                 + DateUtils.howLong(LocalDateTime.of(2020, 1, 1, 8, 0), LocalDateTime.of(2021, 1, 2, 9, 1)).toUpperCase());
         System.out.println("HOW LONG, OCZEKIWANO 0 LAT 0 MIESIĘCY 0 DNI, 14 GODZIN 0 MINUT: "
                 + DateUtils.howLong(LocalDateTime.of(2020, 1, 1, 20, 0), LocalDateTime.of(2020, 1, 2, 10, 0)).toUpperCase());
+        System.out.println("TRZECI CZWARTEK LISTOPADA 2024, OCZEKIWANO 2024-11-21: "
+                + DateUtils.nthWeekdayOfMonth(YearMonth.of(2024, 11), DayOfWeek.THURSDAY, 3));
+        System.out.println("PIATA SOBOTA LISTOPADA 2024, OCZEKIWANO 2024-11-30: "
+                + DateUtils.nthWeekdayOfMonth(YearMonth.of(2024, 11), DayOfWeek.SATURDAY, 5));
+        //System.out.println("N = 0, OCZEKIWANO WYJĄTEK: "
+        //        + DateUtils.nthWeekdayOfMonth(YearMonth.of(2024, 11), DayOfWeek.THURSDAY, 0));
+        //System.out.println("PIĄTY CZWARTEK LISTOPADA 2024, OCZEKIWANO WYJĄTEK: "
+        //        + DateUtils.nthWeekdayOfMonth(YearMonth.of(2024, 11), DayOfWeek.THURSDAY, 5));
         }
 }
